@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geschenkpapier-Rechner &amp; interaktive Einpack-Anleitung</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #faf6f0;
+      --paper-card: #fffdf9;
+      --forest: #1b4332;
+      --forest-light: #2d6a4f;
+      --bordeaux: #8c2f39;
+      --gold: #c8963e;
+      --gold-soft: #f5ebd6;
+      --ink: #1f2421;
+      --muted: #5c6660;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(rgba(27, 67, 50, 0.045) 1px, transparent 0),
+        radial-gradient(rgba(200, 150, 62, 0.05) 1px, transparent 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: var(--ink);
+    }
+
+    h1, h2, h3, .font-serif-display {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #e5dec9;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--forest);
+      border: 2.5px solid #fffdf9;
+      box-shadow: 0 2px 6px rgba(27, 67, 50, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: var(--bordeaux);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--forest);
+      border: 2.5px solid #fffdf9;
+      box-shadow: 0 2px 6px rgba(27, 67, 50, 0.35);
+      cursor: pointer;
+    }
+
+    .card-surface {
+      background: var(--paper-card);
+      border: 1px solid #e7decb;
+      box-shadow: 0 10px 30px -12px rgba(31, 36, 33, 0.08);
+    }
+
+    .step-pill.active {
+      background: var(--forest);
+      color: #ffffff;
+      border-color: var(--forest);
+      box-shadow: 0 4px 12px rgba(27, 67, 50, 0.25);
+    }
+
+    .preset-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: #5c3d0c;
+      font-weight: 600;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#f5ebd6] selection:text-[#1b4332]">
+
+  <!-- Kopfbereich -->
+  <header class="border-b border-[#e5dcc8] bg-[#fffdf9]/90 backdrop-blur-sm sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#1b4332] text-[#f5ebd6] flex items-center justify-center shadow-sm shrink-0">
+          <!-- Geschenk-Icon -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 12 20 22 4 22 4 12"></polyline>
+            <rect x="2" y="7" width="20" height="5" rx="1"></rect>
+            <line x1="12" y1="22" x2="12" y2="7"></line>
+            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#8c2f39]">Schnittmuster &amp; Falt-Studio</span>
+          <h1 class="text-xl sm:text-2xl font-bold text-[#1b4332] leading-tight">Geschenkpapier-Rechner &amp; Einpack-Anleitung</h1>
+        </div>
+      </div>
+
+      <!-- Design / Papiermuster-Wähler -->
+      <div class="flex items-center gap-2 self-start sm:self-auto bg-[#faf6f0] px-3 py-1.5 rounded-xl border border-[#e5dcc8]">
+        <span class="text-xs font-medium text-[#5c6660]">Papierdesign:</span>
+        <button type="button" data-theme="forest" class="theme-swatch w-6 h-6 rounded-full bg-[#2d6a4f] ring-2 ring-offset-2 ring-[#1b4332] transition" title="Tannengrün &amp; Gold"></button>
+        <button type="button" data-theme="bordeaux" class="theme-swatch w-6 h-6 rounded-full bg-[#8c2f39] hover:scale-110 transition" title="Festliches Bordeaux"></button>
+        <button type="button" data-theme="kraft" class="theme-swatch w-6 h-6 rounded-full bg-[#b08968] hover:scale-110 transition" title="Natur-Kraftpapier"></button>
+        <button type="button" data-theme="midnight" class="theme-swatch w-6 h-6 rounded-full bg-[#1d3557] hover:scale-110 transition" title="Nachtblau &amp; Sterne"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hauptbereich -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- LINKE SPALTE: Maße, Presets & Papier-Berechnung (5 Spalten) -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- 1. Eingabekarte -->
+        <section class="card-surface rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold text-[#1b4332] flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-[#f5ebd6] text-[#8c2f39] text-xs font-sans font-bold flex items-center justify-center">1</span>
+              Geschenkmaße eingeben
+            </h2>
+            <span class="text-xs font-medium text-[#5c6660] bg-[#faf6f0] px-2.5 py-1 rounded-lg border border-[#e7decb]">Alle Angaben in cm</span>
+          </div>
+
+          <!-- Schnellauswahl Presets -->
+          <div class="mb-5">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#5c6660] mb-2">Schnellauswahl (Presets)</label>
+            <div class="grid grid-cols-2 gap-2" id="presetContainer">
+              <button type="button" data-l="24" data-b="16" data-h="3" class="preset-btn text-left px-3 py-2 rounded-xl border border-[#e2d8c3] bg-[#faf6f0] hover:bg-[#f5ebd6]/70 text-xs transition">
+                <div class="font-semibold text-[#1f2421]">📖 Buch</div>
+                <div class="text-[#5c6660]">24 × 16 × 3 cm</div>
+              </button>
+              <button type="button" data-l="25" data-b="18" data-h="8" class="preset-btn active text-left px-3 py-2 rounded-xl border border-[#e2d8c3] bg-[#faf6f0] hover:bg-[#f5ebd6]/70 text-xs transition">
+                <div class="font-semibold text-[#1f2421]">🎁 Standard-Box</div>
+                <div class="text-[#5c6660]">25 × 18 × 8 cm</div>
+              </button>
+              <button type="button" data-l="32" data-b="20" data-h="12" class="preset-btn text-left px-3 py-2 rounded-xl border border-[#e2d8c3] bg-[#faf6f0] hover:bg-[#f5ebd6]/70 text-xs transition">
+                <div class="font-semibold text-[#1f2421]">👟 Schuhkarton</div>
+                <div class="text-[#5c6660]">32 × 20 × 12 cm</div>
+              </button>
+              <button type="button" data-l="37" data-b="27" data-h="6" class="preset-btn text-left px-3 py-2 rounded-xl border border-[#e2d8c3] bg-[#faf6f0] hover:bg-[#f5ebd6]/70 text-xs transition">
+                <div class="font-semibold text-[#1f2421]">🎲 Brettspiel</div>
+                <div class="text-[#5c6660]">37 × 27 × 6 cm</div>
+              </button>
+              <button type="button" data-l="10" data-b="10" data-h="5" class="preset-btn col-span-2 text-left px-3 py-2 rounded-xl border border-[#e2d8c3] bg-[#faf6f0] hover:bg-[#f5ebd6]/70 text-xs flex items-center justify-between transition">
+                <span class="font-semibold text-[#1f2421]">💍 Schmuckschachtel / Pralinen</span>
+                <span class="text-[#5c6660]">10 × 10 × 5 cm</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Schieberegler + Zahlenfelder -->
+          <div class="space-y-4">
+            <!-- Länge L -->
+            <div class="bg-[#faf6f0] p-3.5 rounded-2xl border border-[#ebe3d3]">
+              <div class="flex items-center justify-between mb-2">
+                <label for="inputL" class="text-sm font-semibold text-[#1f2421]">
+                  Länge (L) <span class="text-xs font-normal text-[#5c6660]">– lange Seite</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <input id="inputL" type="number" min="4" max="100" step="0.5" value="25" class="w-16 text-right font-bold text-[#1b4332] bg-white border border-[#d6cbb6] rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[#1b4332]" />
+                  <span class="text-xs font-medium text-[#5c6660]">cm</span>
+                </div>
+              </div>
+              <input id="sliderL" type="range" min="4" max="80" step="0.5" value="25" class="w-full" />
+            </div>
+
+            <!-- Breite B -->
+            <div class="bg-[#faf6f0] p-3.5 rounded-2xl border border-[#ebe3d3]">
+              <div class="flex items-center justify-between mb-2">
+                <label for="inputB" class="text-sm font-semibold text-[#1f2421]">
+                  Breite (B) <span class="text-xs font-normal text-[#5c6660]">– kurze Seite</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <input id="inputB" type="number" min="4" max="80" step="0.5" value="18" class="w-16 text-right font-bold text-[#1b4332] bg-white border border-[#d6cbb6] rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[#1b4332]" />
+                  <span class="text-xs font-medium text-[#5c6660]">cm</span>
+                </div>
+              </div>
+              <input id="sliderB" type="range" min="4" max="60" step="0.5" value="18" class="w-full" />
+            </div>
+
+            <!-- Höhe H -->
+            <div class="bg-[#faf6f0] p-3.5 rounded-2xl border border-[#ebe3d3]">
+              <div class="flex items-center justify-between mb-2">
+                <label for="inputH" class="text-sm font-semibold text-[#1f2421]">
+                  Höhe (H) <span class="text-xs font-normal text-[#5c6660]">– Kartonhöhe</span>
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <input id="inputH" type="number" min="1" max="50" step="0.5" value="8" class="w-16 text-right font-bold text-[#1b4332] bg-white border border-[#d6cbb6] rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-[#1b4332]" />
+                  <span class="text-xs font-medium text-[#5c6660]">cm</span>
+                </div>
+              </div>
+              <input id="sliderH" type="range" min="1" max="40" step="0.5" value="8" class="w-full" />
+            </div>
+
+            <!-- Zugabe / Überlappung -->
+            <div class="pt-1">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="overlapSelect" class="text-xs font-semibold uppercase tracking-wider text-[#5c6660]">Klebe-Überlappung (Zugabe)</label>
+                <span id="overlapBadge" class="text-xs font-bold text-[#8c2f39]">+3,0 cm Standard</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-overlap="2" class="overlap-btn px-2.5 py-2 rounded-xl border border-[#e2d8c3] bg-[#faf6f0] text-xs font-medium hover:bg-[#f5ebd6]/60 transition">2 cm (Knapp)</button>
+                <button type="button" data-overlap="3" class="overlap-btn active px-2.5 py-2 rounded-xl border border-[#c8963e] bg-[#f5ebd6] text-[#5c3d0c] text-xs font-semibold transition">3 cm (Ideal)</button>
+                <button type="button" data-overlap="5" class="overlap-btn px-2.5 py-2 rounded-xl border border-[#e2d8c3] bg-[#faf6f0] text-xs font-medium hover:bg-[#f5ebd6]/60 transition">5 cm (Komfort)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Ergebniskarte: Benötigte Papiergröße & Rollen-Check -->
+        <section class="card-surface rounded-3xl p-5 sm:p-6 border-2 border-[#1b4332]/20 relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-[#f5ebd6]/60 pointer-events-none"></div>
+
+          <h2 class="text-lg font-bold text-[#1b4332] flex items-center gap-2 mb-4">
+            <span class="w-6 h-6 rounded-full bg-[#1b4332] text-white text-xs font-sans font-bold flex items-center justify-center">2</span>
+            Benötigter Papierzuschnitt
+          </h2>
+
+          <!-- Haupt-Ergebnisbox -->
+          <div class="bg-gradient-to-br from-[#1b4332] to-[#265842] text-white rounded-2xl p-5 shadow-md mb-4">
+            <div class="text-xs uppercase tracking-wider text-[#d8f3dc] font-semibold mb-1">Empfohlene Papiergröße (Zuschnitt)</div>
+            <div class="flex items-baseline flex-wrap gap-x-3 gap-y-1">
+              <span id="resultDimensions" class="text-3xl sm:text-4xl font-serif-display font-bold tracking-tight">55,0 × 37,0 cm</span>
+              <span id="resultArea" class="text-xs font-medium bg-white/15 px-2.5 py-1 rounded-full text-[#f5ebd6]">0,204 m²</span>
+            </div>
+            <div class="mt-3 pt-3 border-t border-white/15 grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <span class="text-[#b7e4c7] block">Umfang (Einschlagen):</span>
+                <strong id="resultWrap" class="text-sm font-semibold">55,0 cm</strong>
+              </div>
+              <div>
+                <span class="text-[#b7e4c7] block">Breite (inkl. Seitenfalten):</span>
+                <strong id="resultSide" class="text-sm font-semibold">37,0 cm</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rollenbreiten-Empfehlung (50 cm vs 70 cm) -->
+          <div id="rollCheckBox" class="rounded-2xl p-3.5 bg-[#faf6f0] border border-[#e5dcc8] mb-4 text-xs space-y-2">
+            <div class="font-semibold text-[#1f2421] flex items-center gap-1.5">
+              <span>🧻</span> Rollenbreiten-Check (50 cm &amp; 70 cm Standardrollen)
+            </div>
+            <p id="rollAdviceText" class="text-[#4a544e] leading-relaxed"></p>
+          </div>
+
+          <!-- Geschenkband-Rechner -->
+          <div class="rounded-2xl p-3.5 bg-[#fff8eb] border border-[#ecd9b4] mb-4 flex items-center justify-between gap-3">
+            <div class="text-xs">
+              <div class="font-semibold text-[#7c4d12] flex items-center gap-1.5">
+                <span>🎀</span> Geschenkband (Kreuzband + Schleife)
+              </div>
+              <p class="text-[#6e5636] mt-0.5">2× Umfang + ca. 45 cm für eine volle Schleife</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="ribbonLength" class="text-lg font-bold text-[#8c2f39]">183 cm</span>
+              <span class="block text-[11px] text-[#6e5636]">(~1,85 m)</span>
+            </div>
+          </div>
+
+          <!-- Formel-Erklärung (aufklappbar) -->
+          <details class="group text-xs text-[#5c6660] bg-[#faf6f0] rounded-2xl border border-[#e7decb] px-4 py-3">
+            <summary class="font-semibold text-[#1f2421] cursor-pointer list-none flex items-center justify-between">
+              <span>📐 Wie wird exakt gerechnet? (Formel anzeigen)</span>
+              <span class="text-[#1b4332] group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="mt-2.5 pt-2.5 border-t border-[#e7decb] space-y-1.5 leading-relaxed">
+              <p><strong>1. Papierlänge (Umfang):</strong> <code class="bg-white px-1.5 py-0.5 rounded border">2 × (B + H) + Überlappung</code><br/>
+              Damit das Papier einmal komplett um die Breite und Höhe des Geschenks herumreicht und sich sauber überlappt.</p>
+              <p><strong>2. Papierbreite (Seitenfalten):</strong> <code class="bg-white px-1.5 py-0.5 rounded border">L + 2 × (0,75 × H)</code><br/>
+              An beiden Stirnseiten werden jeweils <strong>75 % der Höhe (0,75 × H)</strong> zugegeben. So überlappen sich obere und untere Lasche exakt zur Hälfte, ohne unnötig dick zu knüllen.</p>
+            </div>
+          </details>
+        </section>
+
+      </div>
+
+      <!-- RECHTE SPALTE: Interaktive Schritt-für-Schritt-Bühne (7 Spalten) -->
+      <div class="lg:col-span-7 space-y-5">
+        <section class="card-surface rounded-3xl p-5 sm:p-6">
+
+          <!-- Header & Ansichtswechsel -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#8c2f39]">Interaktive Falt-Vorschau</span>
+              <h2 id="stepHeading" class="text-xl sm:text-2xl font-bold text-[#1b4332]">Schritt 1: Papier zuschneiden &amp; Box platzieren</h2>
+            </div>
+
+            <!-- Auto-Play Button -->
+            <button id="autoPlayBtn" type="button" class="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#f5ebd6] hover:bg-[#ebd9b5] text-[#5c3d0c] font-semibold text-xs border border-[#d9be8c] transition shadow-sm">
+              <span id="autoPlayIcon">▶</span>
+              <span id="autoPlayLabel">Auto-Play Ablauf</span>
+            </button>
+          </div>
+
+          <!-- Schritt-Tabs (1 bis 6) -->
+          <div class="grid grid-cols-6 gap-1.5 sm:gap-2 mb-4" role="tablist" aria-label="Einpack-Schritte">
+            <button type="button" data-step="1" class="step-pill active py-2 px-1 rounded-xl border border-[#dfd5c0] bg-[#faf6f0] text-center transition">
+              <span class="block text-xs font-bold">1</span>
+              <span class="hidden sm:block text-[11px] truncate">Zuschnitt</span>
+            </button>
+            <button type="button" data-step="2" class="step-pill py-2 px-1 rounded-xl border border-[#dfd5c0] bg-[#faf6f0] text-center transition">
+              <span class="block text-xs font-bold">2</span>
+              <span class="hidden sm:block text-[11px] truncate">1. Seite</span>
+            </button>
+            <button type="button" data-step="3" class="step-pill py-2 px-1 rounded-xl border border-[#dfd5c0] bg-[#faf6f0] text-center transition">
+              <span class="block text-xs font-bold">3</span>
+              <span class="hidden sm:block text-[11px] truncate">Zukleben</span>
+            </button>
+            <button type="button" data-step="4" class="step-pill py-2 px-1 rounded-xl border border-[#dfd5c0] bg-[#faf6f0] text-center transition">
+              <span class="block text-xs font-bold">4</span>
+              <span class="hidden sm:block text-[11px] truncate">Laschen</span>
+            </button>
+            <button type="button" data-step="5" class="step-pill py-2 px-1 rounded-xl border border-[#dfd5c0] bg-[#faf6f0] text-center transition">
+              <span class="block text-xs font-bold">5</span>
+              <span class="hidden sm:block text-[11px] truncate">Flügel</span>
+            </button>
+            <button type="button" data-step="6" class="step-pill py-2 px-1 rounded-xl border border-[#dfd5c0] bg-[#faf6f0] text-center transition">
+              <span class="block text-xs font-bold">6</span>
+              <span class="hidden sm:block text-[11px] truncate">Schleife</span>
+            </button>
+          </div>
+
+          <!-- Grafische Bühne (2D Schnittmuster in Schritt 1, Isometrische 3D-Faltanimation in Schritten 1-6) -->
+          <div class="relative rounded-2xl border border-[#dfd5c0] bg-[#f7f2e7] overflow-hidden shadow-inner" style="height: 390px;">
+            <!-- Ansicht-Umschalter oben rechts auf der Bühne -->
+            <div class="absolute top-3 right-3 z-10 flex items-center gap-1 bg-white/90 backdrop-blur-sm p-1 rounded-xl border border-[#dfd5c0] shadow-sm text-xs">
+              <button type="button" id="viewModeIso" class="px-2.5 py-1 rounded-lg bg-[#1b4332] text-white font-semibold transition">3D-Faltansicht</button>
+              <button type="button" id="viewMode2D" class="px-2.5 py-1 rounded-lg text-[#4a544e] hover:bg-[#faf6f0] font-medium transition">2D-Schnittmuster</button>
+            </div>
+
+            <!-- Legende oben links -->
+            <div class="absolute top-3 left-3 z-10 bg-white/85 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-[#dfd5c0] text-[11px] text-[#4a544e] flex items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#e9d8a6] border border-[#b08968] inline-block"></span> Karton</span>
+              <span class="inline-flex items-center gap-1"><span id="legendPaperDot" class="w-2.5 h-2.5 rounded-xs bg-[#2d6a4f] inline-block"></span> Papier</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 border-t-2 border-dashed border-[#8c2f39] inline-block"></span> Faltlinie</span>
+            </div>
+
+            <canvas id="wrappingCanvas"></canvas>
+
+            <!-- Fortschrittsbalken unten in der Bühne -->
+            <div class="absolute bottom-0 left-0 right-0 h-1.5 bg-[#e5dcc8]">
+              <div id="stepProgressBar" class="h-full bg-[#1b4332] transition-all duration-300" style="width: 16.66%;"></div>
+            </div>
+          </div>
+
+          <!-- Navigations-Buttons -->
+          <div class="flex items-center justify-between gap-3 mt-4">
+            <button id="prevStepBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#d6cbb6] bg-white hover:bg-[#faf6f0] text-[#1f2421] font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed transition">
+              ← Zurück
+            </button>
+
+            <span id="stepCounterText" class="text-xs font-semibold text-[#5c6660]">Schritt 1 von 6</span>
+
+            <button id="nextStepBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1b4332] hover:bg-[#2d6a4f] text-white font-semibold text-sm shadow-sm transition">
+              Nächster Schritt →
+            </button>
+          </div>
+
+          <!-- Anleitungstext & Profi-Tipp zum aktuellen Schritt -->
+          <div class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-7 bg-[#faf6f0] rounded-2xl p-4 border border-[#e7decb]">
+              <h3 class="text-sm font-bold text-[#1b4332] mb-1.5">So geht’s:</h3>
+              <p id="stepDescription" class="text-sm text-[#2f3632] leading-relaxed"></p>
+            </div>
+            <div class="md:col-span-5 bg-[#fff8eb] rounded-2xl p-4 border border-[#ecd9b4]">
+              <h3 class="text-sm font-bold text-[#8c2f39] flex items-center gap-1.5 mb-1.5">
+                <span>💡</span> Profi-Tipp
+              </h3>
+              <p id="stepTip" class="text-xs sm:text-sm text-[#5c4524] leading-relaxed"></p>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- 1. Zustand & Farb-Themes ---
+      const THEMES = {
+        forest: {
+          paperMain: '#2d6a4f',
+          paperDark: '#1b4332',
+          paperLight: '#52b788',
+          paperInner: '#f3efe6',
+          ribbon: '#c8963e',
+          ribbonDark: '#9e7226',
+          pattern: 'dots'
+        },
+        bordeaux: {
+          paperMain: '#8c2f39',
+          paperDark: '#5e1d24',
+          paperLight: '#b23a48',
+          paperInner: '#f7f1ee',
+          ribbon: '#d4a359',
+          ribbonDark: '#a67b36',
+          pattern: 'stripes'
+        },
+        kraft: {
+          paperMain: '#b08968',
+          paperDark: '#7f5539',
+          paperLight: '#ddb892',
+          paperInner: '#ede0d4',
+          ribbon: '#8c2f39',
+          ribbonDark: '#5e1d24',
+          pattern: 'none'
+        },
+        midnight: {
+          paperMain: '#1d3557',
+          paperDark: '#112138',
+          paperLight: '#457b9d',
+          paperInner: '#eef2f6',
+          ribbon: '#e09f3e',
+          ribbonDark: '#b37922',
+          pattern: 'dots'
+        }
+      };
+
+      const STEPS = [
+        {
+          title: 'Schritt 1: Papier zuschneiden & Box platzieren',
+          desc: 'Schneide das Geschenkpapier auf das berechnete Maß zu. Lege das Papier mit der schönen Musterseite nach unten auf den Tisch und platziere das Geschenk exakt mittig – ebenfalls mit der Oberseite nach unten, damit die Klebenaht später unsichtbar auf der Unterseite liegt.',
+          tip: 'Nutze eine scharfe Schere und gleite nach dem ersten Schnitt mit der geöffneten Klinge durch das Papier, statt einzelne Schnitte zu setzen – das ergibt eine kerzengerade Kante.'
+        },
+        {
+          title: 'Schritt 2: Erste Längsseite straff hochklappen',
+          desc: 'Fasse eine der beiden langen Papierseiten, ziehe sie eng an der Seitenwand der Box hoch und lege sie straff über den Boden des Geschenks. Fixiere die Papierkante mittig mit einem kleinen Streifen Tesafilm direkt am Karton.',
+          tip: 'Durch das direkte Fixieren am Karton verrutscht das Geschenk im nächsten Schritt nicht mehr, wenn du die zweite Seite unter Spannung darüberziehst.'
+        },
+        {
+          title: 'Schritt 3: Zweite Längsseite darüberlegen & zukleben',
+          desc: 'Ziehe nun die gegenüberliegende Papierseite straff über den Boden, sodass sie die erste Papierlage um ca. 2–3 cm überlappt. Verschließe die Längsnaht mit 2–3 Streifen Tesafilm oder unsichtbarem doppelseitigem Klebeband.',
+          tip: 'Für eine perfekte „Boutique-Kante“ falte die Schnittkante der oberen Papierbahn vor dem Zukleben ca. 1 cm nach innen um – so verschwindet jede leicht schiefe Scherenkante.'
+        },
+        {
+          title: 'Schritt 4: Obere Papierlasche nach unten eindrücken',
+          desc: 'Streiche an beiden offenen Stirnseiten zuerst die obere Papierlasche flach nach unten an die Seitenwand der Box. Dadurch entstehen links und rechts automatisch zwei sauber abstehende 45°-Dreiecksflügel.',
+          tip: 'Fahre mit Daumen und Zeigefinger kräftig entlang der Kartonkanten – scharfe Papierknicke sorgen dafür, dass das Paket wie vom Profi eingepackt aussieht.'
+        },
+        {
+          title: 'Schritt 5: Seitenflügel einklappen & Bodenlasche schließen',
+          desc: 'Falte zuerst die beiden seitlichen 45°-Flügel eng an die Stirnseite nach innen. Klappe anschließend die verbleibende untere Dreieckslasche nach oben über die beiden Seitenflügel und fixiere sie mit einem Streifen Tesafilm.',
+          tip: 'Wenn die untere Lasche etwas über die Oberkante hinausragt, klappe ihre Spitze einfach kurz nach innen um, bevor du sie festklebst.'
+        },
+        {
+          title: 'Schritt 6: Umdrehen & Kreuzband mit Schleife binden',
+          desc: 'Drehe das Geschenk auf die Oberseite – alle Klebestellen sind nun unsichtbar darunter verborgen. Führe das Geschenkband mittig über die Oberseite, kreuze es auf der Unterseite im 90°-Winkel, führe es wieder nach oben und binde eine Schleife.',
+          tip: 'Ziehe das Band beim Kreuzen auf der Unterseite einmal stramm durch, bevor du es nach oben führst – so sitzt das Kreuzband rutschfest in der Mitte.'
+        }
+      ];
+
+      const state = {
+        L: 25,
+        B: 18,
+        H: 8,
+        overlap: 3,
+        step: 1,
+        prevStep: 1,
+        animProgress: 1, // 0..1 Interpolation beim Schrittwechsel
+        viewMode: 'iso', // 'iso' | '2d'
+        theme: 'forest',
+        autoPlay: false,
+        autoPlayTimer: null
+      };
+
+      // --- 2. DOM-Referenzen ---
+      const inputL = document.getElementById('inputL');
+      const inputB = document.getElementById('inputB');
+      const inputH = document.getElementById('inputH');
+      const sliderL = document.getElementById('sliderL');
+      const sliderB = document.getElementById('sliderB');
+      const sliderH = document.getElementById('sliderH');
+
+      const resultDimensions = document.getElementById('resultDimensions');
+      const resultArea = document.getElementById('resultArea');
+      const resultWrap = document.getElementById('resultWrap');
+      const resultSide = document.getElementById('resultSide');
+      const rollAdviceText = document.getElementById('rollAdviceText');
+      const ribbonLengthEl = document.getElementById('ribbonLength');
+      const overlapBadge = document.getElementById('overlapBadge');
+
+      const stepHeading = document.getElementById('stepHeading');
+      const stepDescription = document.getElementById('stepDescription');
+      const stepTip = document.getElementById('stepTip');
+      const stepCounterText = document.getElementById('stepCounterText');
+      const stepProgressBar = document.getElementById('stepProgressBar');
+      const prevStepBtn = document.getElementById('prevStepBtn');
+      const nextStepBtn = document.getElementById('nextStepBtn');
+      const autoPlayBtn = document.getElementById('autoPlayBtn');
+      const autoPlayIcon = document.getElementById('autoPlayIcon');
+      const autoPlayLabel = document.getElementById('autoPlayLabel');
+      const viewModeIso = document.getElementById('viewModeIso');
+      const viewMode2D = document.getElementById('viewMode2D');
+      const legendPaperDot = document.getElementById('legendPaperDot');
+
+      const canvas = document.getElementById('wrappingCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // --- 3. Berechnungslogik ---
+      function formatDE(num, decimals = 1) {
+        return num.toFixed(decimals).replace('.', ',');
+      }
+
+      function calculatePaper() {
+        const { L, B, H, overlap } = state;
+        // Umfang für das Einschlagen: 2 * (B + H) + Überlappung
+        const paperLength = 2 * (B + H) + overlap;
+        // Breite für die Seitenfalten: L + 2 * (0.75 * H) = L + 1.5 * H
+        const sideFlap = 0.75 * H;
+        const paperWidth = L + 2 * sideFlap;
+
+        const areaSqM = (paperLength * paperWidth) / 10000;
+        // Geschenkband: Kreuzband (2*L + 2*B + 4*H) + 45 cm Schleife
+        const ribbonCm = Math.round(2 * (L + B) + 4 * H + 45);
+
+        return {
+          paperLength,
+          paperWidth,
+          sideFlap,
+          areaSqM,
+          ribbonCm
+        };
+      }
+
+      function updateCalculationsUI() {
+        const calc = calculatePaper();
+        resultDimensions.textContent = `${formatDE(calc.paperLength)} × ${formatDE(calc.paperWidth)} cm`;
+        resultArea.textContent = `${formatDE(calc.areaSqM, 3)} m²`;
+        resultWrap.textContent = `${formatDE(calc.paperLength)} cm`;
+        resultSide.textContent = `${formatDE(calc.paperWidth)} cm`;
+        ribbonLengthEl.textContent = `${calc.ribbonCm} cm`;
+
+        const ribbonNote = ribbonLengthEl.nextElementSibling;
+        if (ribbonNote) {
+          ribbonNote.textContent = `(~${formatDE(calc.ribbonCm / 100, 2)} m)`;
+        }
+
+        // Rollenbreiten-Check (50 cm & 70 cm Standardrollen)
+        const minSide = Math.min(calc.paperLength, calc.paperWidth);
+        const maxSide = Math.max(calc.paperLength, calc.paperWidth);
+
+        if (maxSide <= 50) {
+          const waste50 = 50 - maxSide;
+          rollAdviceText.innerHTML =
+            `Passt problemlos auf eine <strong>50-cm-Standardrolle</strong> (nur <strong>${formatDE(minSide)} cm</strong> von der Rolle abrollen; ${formatDE(waste50)} cm Randverschnitt) sowie auf eine 70-cm-Rolle.`;
+        } else if (minSide <= 50) {
+          const waste50 = 50 - minSide;
+          rollAdviceText.innerHTML =
+            `Passt auf eine <strong>50-cm-Rolle</strong>, wenn du <strong>${formatDE(maxSide)} cm</strong> von der Rolle abrollst (Reststreifen: ${formatDE(waste50)} cm). Auf einer <strong>70-cm-Rolle</strong> kannst du das Stück sogar quer abschneiden.`;
+        } else if (minSide <= 70) {
+          const waste70 = 70 - minSide;
+          rollAdviceText.innerHTML =
+            `Für eine 50-cm-Rolle zu breit – nutze eine <strong>70-cm-Standardrolle</strong> und rolle <strong>${formatDE(maxSide)} cm</strong> ab (Reststreifen: ${formatDE(waste70)} cm).`;
+        } else {
+          rollAdviceText.innerHTML =
+            `Sehr großes Paket: Beide Seiten übersteigen 70 cm. Klebe zwei Bahnen einer <strong>70-cm-Rolle</strong> mit 2 cm Überlappung aneinander oder nutze eine 100-cm-Jumborolle.`;
+        }
+      }
+
+      // --- 4. Schrittsteuerung & UI-Updates ---
+      function setStep(newStep, animate = true) {
+        const clamped = Math.max(1, Math.min(6, newStep));
+        state.prevStep = state.step;
+        state.step = clamped;
+        state.animProgress = animate ? 0 : 1;
+
+        const info = STEPS[clamped - 1];
+        stepHeading.textContent = info.title;
+        stepDescription.textContent = info.desc;
+        stepTip.textContent = info.tip;
+        stepCounterText.textContent = `Schritt ${clamped} von 6`;
+        stepProgressBar.style.width = `${(clamped / 6) * 100}%`;
+
+        prevStepBtn.disabled = clamped === 1;
+        nextStepBtn.textContent = clamped === 6 ? 'Fertig! 🎉' : 'Nächster Schritt →';
+
+        document.querySelectorAll('.step-pill').forEach((btn) => {
+          const s = Number(btn.dataset.step);
+          btn.classList.toggle('active', s === clamped);
+        });
+      }
+
+      function toggleAutoPlay(forceState) {
+        const nextVal = typeof forceState === 'boolean' ? forceState : !state.autoPlay;
+        state.autoPlay = nextVal;
+
+        if (state.autoPlay) {
+          autoPlayIcon.textContent = '⏸';
+          autoPlayLabel.textContent = 'Pause';
+          autoPlayBtn.classList.add('bg-[#1b4332]', 'text-white', 'border-[#1b4332]');
+          autoPlayBtn.classList.remove('bg-[#f5ebd6]', 'text-[#5c3d0c]');
+
+          state.autoPlayTimer = setInterval(() => {
+            const next = state.step >= 6 ? 1 : state.step + 1;
+            setStep(next, true);
+          }, 2800);
+        } else {
+          autoPlayIcon.textContent = '▶';
+          autoPlayLabel.textContent = 'Auto-Play Ablauf';
+          autoPlayBtn.classList.remove('bg-[#1b4332]', 'text-white', 'border-[#1b4332]');
+          autoPlayBtn.classList.add('bg-[#f5ebd6]', 'text-[#5c3d0c]');
+          if (state.autoPlayTimer) {
+            clearInterval(state.autoPlayTimer);
+            state.autoPlayTimer = null;
+          }
+        }
+      }
+
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        if (mode === 'iso') {
+          viewModeIso.className = 'px-2.5 py-1 rounded-lg bg-[#1b4332] text-white font-semibold transition';
+          viewMode2D.className = 'px-2.5 py-1 rounded-lg text-[#4a544e] hover:bg-[#faf6f0] font-medium transition';
+        } else {
+          viewMode2D.className = 'px-2.5 py-1 rounded-lg bg-[#1b4332] text-white font-semibold transition';
+          viewModeIso.className = 'px-2.5 py-1 rounded-lg text-[#4a544e] hover:bg-[#faf6f0] font-medium transition';
+        }
+      }
+
+      // --- 5. Canvas Responsive Sizing ---
+      function resizeCanvas() {
+        const parent = canvas.parentElement;
+        if (!parent) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = parent.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // --- 6. Zeichenfunktionen (2D-Schnittmuster & Isometrische 3D-Faltansicht) ---
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function drawDimensionArrow(ctx, x1, y1, x2, y2, label, offset = 0, vertical = false) {
+        ctx.save();
+        ctx.strokeStyle = '#1b4332';
+        ctx.fillStyle = '#1b4332';
+        ctx.lineWidth = 1.4;
+
+        const ax1 = vertical ? x1 + offset : x1;
+        const ay1 = vertical ? y1 : y1 + offset;
+        const ax2 = vertical ? x2 + offset : x2;
+        const ay2 = vertical ? y2 : y2 + offset;
+
+        // Hilfslinien
+        ctx.setLineDash([2, 2]);
+        ctx.strokeStyle = 'rgba(27, 67, 50, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(ax1, ay1);
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(ax2, ay2);
+        ctx.stroke();
+
+        // Hauptlinie
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#1b4332';
+        ctx.beginPath();
+        ctx.moveTo(ax1, ay1);
+        ctx.lineTo(ax2, ay2);
+        ctx.stroke();
+
+        // Pfeilspitzen
+        const head = 5;
+        if (!vertical) {
+          ctx.beginPath();
+          ctx.moveTo(ax1, ay1);
+          ctx.lineTo(ax1 + head, ay1 - head * 0.6);
+          ctx.lineTo(ax1 + head, ay1 + head * 0.6);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(ax2, ay2);
+          ctx.lineTo(ax2 - head, ay2 - head * 0.6);
+          ctx.lineTo(ax2 - head, ay2 + head * 0.6);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(ax1, ay1);
+          ctx.lineTo(ax1 - head * 0.6, ay1 + head);
+          ctx.lineTo(ax1 + head * 0.6, ay1 + head);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(ax2, ay2);
+          ctx.lineTo(ax2 - head * 0.6, ay2 - head);
+          ctx.lineTo(ax2 + head * 0.6, ay2 - head);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Text-Pill
+        ctx.font = '600 11px Inter, sans-serif';
+        const metrics = ctx.measureText(label);
+        const padX = 6;
+        const boxW = metrics.width + padX * 2;
+        const boxH = 18;
+        const midX = (ax1 + ax2) / 2;
+        const midY = (ay1 + ay2) / 2;
+
+        ctx.fillStyle = '#fffdf9';
+        ctx.strokeStyle = '#1b4332';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(midX - boxW / 2, midY - boxH / 2, boxW, boxH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#1b4332';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, midX, midY + 0.5);
+        ctx.restore();
+      }
+
+      // 2D-Schnittmuster Ansicht (Draufsicht mit Faltlinien & Bemaßung)
+      function draw2DTemplate(w, h) {
+        const calc = calculatePaper();
+        const theme = THEMES[state.theme];
+        const { L, B, H, overlap } = state;
+
+        // Horizontal: Papierbreite = L + 2 * sideFlap (Seitenfalten links/rechts)
+        // Vertikal: Papierlänge = 2*(B+H) + overlap (Umfang oben/unten)
+        const totalW = calc.paperWidth;
+        const totalH = calc.paperLength;
+
+        const availW = w - 130;
+        const availH = h - 125;
+        const scale = Math.min(availW / totalW, availH / totalH);
+
+        const drawW = totalW * scale;
+        const drawH = totalH * scale;
+        const startX = (w - drawW) / 2;
+        const startY = (h - drawH) / 2 + 12;
+
+        ctx.save();
+        // Schatten unter Papier
+        ctx.fillStyle = 'rgba(31, 36, 33, 0.08)';
+        ctx.beginPath();
+        ctx.roundRect(startX + 4, startY + 5, drawW, drawH, 4);
+        ctx.fill();
+
+        // Papierfläche (Innenseite sichtbar, mit farbigem Rand)
+        ctx.fillStyle = theme.paperInner;
+        ctx.strokeStyle = theme.paperMain;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(startX, startY, drawW, drawH, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Dezentes Muster am Rand
+        ctx.fillStyle = theme.paperMain;
+        ctx.globalAlpha = 0.12;
+        ctx.fillRect(startX, startY, drawW, drawH);
+        ctx.globalAlpha = 1;
+
+        // Zonen berechnen
+        const flapW = calc.sideFlap * scale;
+        const boxW = L * scale;
+        const boxH = B * scale;
+        const wallH = H * scale;
+        const overH = overlap * scale;
+
+        // Box liegt mittig in X, und in Y so positioniert, dass oben H + B/2 + overlap/2 liegt
+        const boxX = startX + flapW;
+        const topPanelH = (B / 2 + H + overlap) * scale;
+        const boxY = startY + topPanelH;
+
+        // Faltlinien einzeichnen
+        ctx.strokeStyle = '#8c2f39';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+
+        // Vertikale Faltlinien (Stirnseiten links & rechts)
+        ctx.beginPath();
+        ctx.moveTo(boxX, startY);
+        ctx.lineTo(boxX, startY + drawH);
+        ctx.moveTo(boxX + boxW, startY);
+        ctx.lineTo(boxX + boxW, startY + drawH);
+        ctx.stroke();
+
+        // Horizontale Faltlinien (Seitenwände & Überlappung)
+        const yTopWall = boxY - wallH;
+        const yBotWall = boxY + boxH + wallH;
+        const yOverlapLine = startY + overH;
+
+        ctx.beginPath();
+        ctx.moveTo(startX, boxY);
+        ctx.lineTo(startX + drawW, boxY);
+        ctx.moveTo(startX, boxY + boxH);
+        ctx.lineTo(startX + drawW, boxY + boxH);
+        ctx.moveTo(startX, yTopWall);
+        ctx.lineTo(startX + drawW, yTopWall);
+        ctx.moveTo(startX, yBotWall);
+        ctx.lineTo(startX + drawW, yBotWall);
+        ctx.stroke();
+
+        // Klebe-Überlappungszone oben hervorheben
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(200, 150, 62, 0.25)';
+        ctx.fillRect(startX + 1, startY + 1, drawW - 2, overH);
+
+        // 45°-Diagonallinien in den Ecken (Faltflügel andeuten)
+        ctx.strokeStyle = 'rgba(140, 47, 57, 0.45)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(boxX, boxY);
+        ctx.lineTo(boxX - Math.min(flapW, wallH), boxY - Math.min(flapW, wallH));
+        ctx.moveTo(boxX + boxW, boxY);
+        ctx.lineTo(boxX + boxW + Math.min(flapW, wallH), boxY - Math.min(flapW, wallH));
+        ctx.moveTo(boxX, boxY + boxH);
+        ctx.lineTo(boxX - Math.min(flapW, wallH), boxY + boxH + Math.min(flapW, wallH));
+        ctx.moveTo(boxX + boxW, boxY + boxH);
+        ctx.lineTo(boxX + boxW + Math.min(flapW, wallH), boxY + boxH + Math.min(flapW, wallH));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Geschenkbox in der Mitte
+        ctx.fillStyle = '#e9d8a6';
+        ctx.strokeStyle = '#9c6644';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Beschriftung in der Box
+        ctx.fillStyle = '#582f0e';
+        ctx.font = '700 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (boxW > 55 && boxH > 28) {
+          ctx.fillText(`Geschenk (${formatDE(L, 0)}×${formatDE(B, 0)} cm)`, boxX + boxW / 2, boxY + boxH / 2 - 7);
+          ctx.font = '500 10px Inter, sans-serif';
+          ctx.fillText(`Höhe: ${formatDE(H, 0)} cm`, boxX + boxW / 2, boxY + boxH / 2 + 8);
+        }
+
+        // Seitenfalten-Labels
+        ctx.fillStyle = '#8c2f39';
+        ctx.font = '600 10px Inter, sans-serif';
+        if (flapW > 32) {
+          ctx.fillText(`+${formatDE(calc.sideFlap)} cm`, startX + flapW / 2, boxY + boxH / 2);
+          ctx.fillText(`+${formatDE(calc.sideFlap)} cm`, boxX + boxW + flapW / 2, boxY + boxH / 2);
+        }
+
+        // Bemaßungspfeile außen
+        drawDimensionArrow(ctx, startX, startY, startX + drawW, startY, `Papierbreite: ${formatDE(calc.paperWidth)} cm`, -22, false);
+        drawDimensionArrow(ctx, startX + drawW, startY, startX + drawW, startY + drawH, `Länge: ${formatDE(calc.paperLength)} cm`, 26, true);
+
+        ctx.restore();
+      }
+
+      // Isometrische 3D-Projektion
+      function isoProject(x, y, z, cx, cy, scale) {
+        // x: Länge (links-hinten nach rechts-vorne), y: Breite (rechts-hinten nach links-vorne), z: Höhe nach oben
+        const angle = Math.PI / 6; // 30°
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        const sx = cx + (x - y) * cosA * scale;
+        const sy = cy + (x + y) * sinA * scale - z * scale;
+        return { x: sx, y: sy };
+      }
+
+      function drawPoly(ctx, pts, fill, stroke, lineWidth = 1.4, dash = []) {
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.closePath();
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lineWidth;
+          ctx.setLineDash(dash);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawTapeStrip(ctx, p1, p2, widthPx = 14) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 253, 245, 0.78)';
+        ctx.lineWidth = widthPx;
+        ctx.lineCap = 'butt';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(180, 165, 130, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(
+          Math.min(p1.x, p2.x) - widthPx / 2,
+          Math.min(p1.y, p2.y) - 3,
+          Math.abs(p2.x - p1.x) + widthPx,
+          Math.abs(p2.y - p1.y) + 6
+        );
+        ctx.restore();
+      }
+
+      // Isometrische 3D-Faltanimation für Schritte 1–6
+      function drawIsometricStep(w, h) {
+        const theme = THEMES[state.theme];
+        const calc = calculatePaper();
+        const { L, B, H, overlap } = state;
+
+        // Effektiver Interpolations-Zustand (0.0 bis 6.0)
+        const targetVal = state.step;
+        const prevVal = state.prevStep;
+        const t = easeInOutCubic(state.animProgress);
+        const currentPhase = prevVal + (targetVal - prevVal) * t;
+
+        // Einzelne Teil-Fortschritte (0..1) für die Phasen:
+        const pStep2 = Math.max(0, Math.min(1, currentPhase - 1)); // 1. Längsseite hoch & rüber
+        const pStep3 = Math.max(0, Math.min(1, currentPhase - 2)); // 2. Längsseite rüber + Tape
+        const pStep4 = Math.max(0, Math.min(1, currentPhase - 3)); // Obere Lasche runterdrücken
+        const pStep5 = Math.max(0, Math.min(1, currentPhase - 4)); // Seitenflügel rein & untere Lasche hoch
+        const pStep6 = Math.max(0, Math.min(1, currentPhase - 5)); // Umdrehen & Schleife
+
+        // Skalierung dynamisch an Box & Papier anpassen
+        const maxSpan = Math.max(calc.paperLength, calc.paperWidth, L + B + H);
+        const scale = Math.min((w * 0.48) / maxSpan, (h * 0.48) / maxSpan, 5.2);
+
+        const cx = w * 0.5;
+        const cy = h * 0.56 + (H * scale * 0.25);
+
+        const halfL = L / 2;
+        const halfB = B / 2;
+        const flap = calc.sideFlap;
+
+        const P = (x, y, z) => isoProject(x, y, z, cx, cy, scale);
+
+        // --- SCHRITT 6: Fertiges Geschenk mit Kreuzband & Schleife ---
+        if (pStep6 > 0.35) {
+          const lift = Math.sin(Math.min(1, (pStep6 - 0.35) / 0.65) * Math.PI) * 14;
+          const z0 = lift;
+          const z1 = H + lift;
+
+          // Schatten auf dem Tisch
+          drawPoly(ctx, [
+            P(-halfL + 1, -halfB + 1, 0),
+            P(halfL + 1, -halfB + 1, 0),
+            P(halfL + 1, halfB + 1, 0),
+            P(-halfL + 1, halfB + 1, 0)
+          ], 'rgba(31, 36, 33, 0.14)', null);
+
+          // Eingepackte Box (Oberseite, linke Stirnseite, vordere Längsseite)
+          // Oberseite
+          drawPoly(ctx, [
+            P(-halfL, -halfB, z1),
+            P(halfL, -halfB, z1),
+            P(halfL, halfB, z1),
+            P(-halfL, halfB, z1)
+          ], theme.paperMain, theme.paperDark, 1.5);
+
+          // Vordere Längsseite (+Y)
+          drawPoly(ctx, [
+            P(-halfL, halfB, z0),
+            P(halfL, halfB, z0),
+            P(halfL, halfB, z1),
+            P(-halfL, halfB, z1)
+          ], theme.paperDark, theme.paperDark, 1.5);
+
+          // Vordere Stirnseite (+X) mit sauberer Briefumschlag-Faltung
+          drawPoly(ctx, [
+            P(halfL, -halfB, z0),
+            P(halfL, halfB, z0),
+            P(halfL, halfB, z1),
+            P(halfL, -halfB, z1)
+          ], theme.paperLight, theme.paperDark, 1.5);
+
+          // Faltlinien der Briefumschlag-Stirnseite andeuten
+          ctx.save();
+          ctx.strokeStyle = theme.paperDark;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          const fTopL = P(halfL, -halfB, z1);
+          const fTopR = P(halfL, halfB, z1);
+          const fBotL = P(halfL, -halfB, z0);
+          const fBotR = P(halfL, halfB, z0);
+          const fMid = P(halfL, 0, z0 + H * 0.5);
+          ctx.moveTo(fTopL.x, fTopL.y);
+          ctx.lineTo(fMid.x, fMid.y);
+          ctx.lineTo(fTopR.x, fTopR.y);
+          ctx.moveTo(fBotL.x, fBotL.y);
+          ctx.lineTo(fMid.x, fMid.y);
+          ctx.lineTo(fBotR.x, fBotR.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // Geschenkband (Kreuzband)
+          const ribW = Math.max(1.2, Math.min(L, B) * 0.08);
+          // Band längs (entlang X)
+          drawPoly(ctx, [
+            P(-halfL, -ribW, z1),
+            P(halfL, -ribW, z1),
+            P(halfL, ribW, z1),
+            P(-halfL, ribW, z1)
+          ], theme.ribbon, theme.ribbonDark, 1);
+          drawPoly(ctx, [
+            P(halfL, -ribW, z0),
+            P(halfL, ribW, z0),
+            P(halfL, ribW, z1),
+            P(halfL, -ribW, z1)
+          ], theme.ribbonDark, theme.ribbonDark, 1);
+
+          // Band quer (entlang Y)
+          drawPoly(ctx, [
+            P(-ribW, -halfB, z1),
+            P(ribW, -halfB, z1),
+            P(ribW, halfB, z1),
+            P(-ribW, halfB, z1)
+          ], theme.ribbon, theme.ribbonDark, 1);
+          drawPoly(ctx, [
+            P(-ribW, halfB, z0),
+            P(ribW, halfB, z0),
+            P(ribW, halfB, z1),
+            P(-ribW, halfB, z1)
+          ], theme.ribbonDark, theme.ribbonDark, 1);
+
+          // Schleife oben in der Mitte
+          const bowCenter = P(0, 0, z1 + 0.5);
+          ctx.save();
+          ctx.translate(bowCenter.x, bowCenter.y);
+          ctx.fillStyle = theme.ribbon;
+          ctx.strokeStyle = theme.ribbonDark;
+          ctx.lineWidth = 1.4;
+
+          // Schleifenbänder nach unten
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-16, 16);
+          ctx.lineTo(-10, 19);
+          ctx.lineTo(0, 4);
+          ctx.lineTo(10, 19);
+          ctx.lineTo(16, 16);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Linke Schlaufe
+          ctx.beginPath();
+          ctx.ellipse(-12, -5, 13, 7, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Rechte Schlaufe
+          ctx.beginPath();
+          ctx.ellipse(12, -5, 13, 7, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Knoten
+          ctx.fillStyle = theme.ribbonDark;
+          ctx.beginPath();
+          ctx.roundRect(-4.5, -5, 9, 9, 3);
+          ctx.fill();
+          ctx.restore();
+
+          // Hinweis-Badge
+          ctx.save();
+          ctx.fillStyle = '#1b4332';
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`Fertig eingepackt! Bandbedarf: ca. ${calc.ribbonCm} cm`, w / 2, h - 22);
+          ctx.restore();
+          return;
+        }
+
+        // --- SCHRITTE 1 bis 5: Papier auf dem Tisch + Box + Faltvorgang ---
+        const fullW = halfL + flap;
+        const backReach = halfB + H + halfB / 2 + overlap / 2;
+        const frontReach = halfB + H + halfB / 2 + overlap / 2;
+
+        // 1. Flaches Basispapier unter der Box (und noch nicht hochgeklappte Teile)
+        // Hinterer Papierflügel (-Y) wird in Schritt 2 hochgeklappt
+        const backFlatY = -halfB - (1 - pStep2) * (H + halfB + overlap * 0.5);
+        // Vorderer Papierflügel (+Y) wird in Schritt 3 hochgeklappt
+        const frontFlatY = halfB + (1 - pStep3) * (H + halfB + overlap * 0.5);
+
+        // Seitliche Überstände links/rechts (-X und +X) ziehen sich in Schritt 4 & 5 zusammen
+        const sideExt = flap * (1 - pStep5 * 0.92);
+
+        // Flaches Papier auf dem Tisch zeichnen
+        drawPoly(ctx, [
+          P(-halfL - sideExt, backFlatY, 0),
+          P(halfL + sideExt, backFlatY, 0),
+          P(halfL + sideExt, frontFlatY, 0),
+          P(-halfL - sideExt, frontFlatY, 0)
+        ], theme.paperInner, theme.paperMain, 1.8);
+
+        // Gestrichelte Faltlinien auf dem flachen Papier
+        if (pStep2 < 0.8) {
+          ctx.save();
+          ctx.strokeStyle = '#8c2f39';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          let a = P(-halfL, backFlatY, 0);
+          let b = P(-halfL, frontFlatY, 0);
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          a = P(halfL, backFlatY, 0);
+          b = P(halfL, frontFlatY, 0);
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Geschenkbox (Karton) zeichnen
+        // Oberseite (bzw. Boden, da Box kopfüber liegt)
+        drawPoly(ctx, [
+          P(-halfL, -halfB, H),
+          P(halfL, -halfB, H),
+          P(halfL, halfB, H),
+          P(-halfL, halfB, H)
+        ], '#f3e5ab', '#9c6644', 1.5);
+
+        // Vordere Längswand (+Y)
+        drawPoly(ctx, [
+          P(-halfL, halfB, 0),
+          P(halfL, halfB, 0),
+          P(halfL, halfB, H),
+          P(-halfL, halfB, H)
+        ], '#e6ccb2', '#9c6644', 1.5);
+
+        // Rechte Stirnwand (+X)
+        drawPoly(ctx, [
+          P(halfL, -halfB, 0),
+          P(halfL, halfB, 0),
+          P(halfL, halfB, H),
+          P(halfL, -halfB, H)
+        ], '#ddb892', '#9c6644', 1.5);
+
+        // 3. Schritt 2: Hintere Papierbahn (-Y) klappt hoch und über den Boxboden
+        if (pStep2 > 0) {
+          const wallProgress = Math.min(1, pStep2 * 2);
+          const topProgress = Math.max(0, (pStep2 - 0.5) * 2);
+          const topSpan = (halfB + overlap * 0.4) * topProgress;
+          const wSide = flap * (1 - pStep4 * 0.65);
+
+          // Hintere Wand (-Y) hochgeklappt
+          if (wallProgress > 0) {
+            drawPoly(ctx, [
+              P(-halfL - wSide, -halfB, 0),
+              P(halfL + wSide, -halfB, 0),
+              P(halfL + wSide, -halfB, H * wallProgress),
+              P(-halfL - wSide, -halfB, H * wallProgress)
+            ], theme.paperDark, theme.paperDark, 1.3);
+          }
+
+          // Über den Boden der Box gezogen
+          if (topProgress > 0) {
+            drawPoly(ctx, [
+              P(-halfL - wSide, -halfB, H),
+              P(halfL + wSide, -halfB, H),
+              P(halfL + wSide, -halfB + topSpan, H),
+              P(-halfL - wSide, -halfB + topSpan, H)
+            ], theme.paperMain, theme.paperDark, 1.4);
+
+            // Klebestreifen in Schritt 2 (wenn Schritt 3 noch nicht drüber liegt)
+            if (pStep3 < 0.7) {
+              const tPos = P(0, -halfB + topSpan, H);
+              drawTapeStrip(ctx, { x: tPos.x - 4, y: tPos.y - 6 }, { x: tPos.x + 4, y: tPos.y + 6 }, 10);
+            }
+          }
+        }
+
+        // 4. Schritt 3: Vordere Papierbahn (+Y) klappt hoch und überlappt oben
+        if (pStep3 > 0) {
+          const wallProgress = Math.min(1, pStep3 * 2);
+          const topProgress = Math.max(0, (pStep3 - 0.5) * 2);
+          const topSpan = (halfB + overlap * 0.7) * topProgress;
+          const wSide = flap * (1 - pStep4 * 0.65);
+
+          // Vordere Seitenwand (+Y)
+          drawPoly(ctx, [
+            P(-halfL - wSide, halfB, 0),
+            P(halfL + wSide, halfB, 0),
+            P(halfL + wSide, halfB, H * wallProgress),
+            P(-halfL - wSide, halfB, H * wallProgress)
+          ], theme.paperMain, theme.paperDark, 1.4);
+
+          // Obere Bahn überlappt die erste Bahn
+          if (topProgress > 0) {
+            drawPoly(ctx, [
+              P(-halfL - wSide, halfB, H + 0.15),
+              P(halfL + wSide, halfB, H + 0.15),
+              P(halfL + wSide, halfB - topSpan, H + 0.15),
+              P(-halfL - wSide, halfB - topSpan, H + 0.15)
+            ], theme.paperLight, theme.paperDark, 1.5);
+
+            // Zwei Tesafilm-Streifen auf der Klebekante
+            if (topProgress > 0.85) {
+              const t1 = P(-halfL * 0.45, halfB - topSpan, H + 0.2);
+              const t2 = P(halfL * 0.45, halfB - topSpan, H + 0.2);
+              drawTapeStrip(ctx, { x: t1.x - 3, y: t1.y - 5 }, { x: t1.x + 3, y: t1.y + 5 }, 9);
+              drawTapeStrip(ctx, { x: t2.x - 3, y: t2.y - 5 }, { x: t2.x + 3, y: t2.y + 5 }, 9);
+            }
+          }
+        }
+
+        // 5. Schritt 4 & 5: Stirnseite (+X) – Obere Lasche runterdrücken, Seitenflügel rein, untere Lasche hoch
+        if (pStep4 > 0) {
+          const topFlapDrop = H * 0.68 * pStep4;
+          const wingSpread = flap * (1 - pStep5);
+
+          // Obere Trapez-Lasche, die nach unten auf die Stirnseite gedrückt wird
+          drawPoly(ctx, [
+            P(halfL, -halfB, H),
+            P(halfL, halfB, H),
+            P(halfL + 0.2, halfB - wingSpread * 0.45, H - topFlapDrop),
+            P(halfL + 0.2, -halfB + wingSpread * 0.45, H - topFlapDrop)
+          ], theme.paperMain, theme.paperDark, 1.5);
+
+          // Seitliche 45°-Flügel (in Schritt 4 abstehend, in Schritt 5 nach innen geklappt)
+          if (pStep5 < 0.95) {
+            // Rechter Flügel (+Y)
+            drawPoly(ctx, [
+              P(halfL, halfB, H),
+              P(halfL, halfB, 0),
+              P(halfL + wingSpread * 0.7, halfB + wingSpread * 0.6, H * 0.35)
+            ], theme.paperInner, theme.paperDark, 1.3);
+
+            // Linker Flügel (-Y)
+            drawPoly(ctx, [
+              P(halfL, -halfB, H),
+              P(halfL, -halfB, 0),
+              P(halfL + wingSpread * 0.7, -halfB - wingSpread * 0.6, H * 0.35)
+            ], theme.paperInner, theme.paperDark, 1.3);
+          }
+
+          // Schritt 5: Untere Dreieckslasche klappt nach oben und schließt die Stirnseite
+          if (pStep5 > 0) {
+            const botRise = H * 0.72 * pStep5;
+            drawPoly(ctx, [
+              P(halfL + 0.25, -halfB, 0),
+              P(halfL + 0.25, halfB, 0),
+              P(halfL + 0.25, 0, botRise)
+            ], theme.paperLight, theme.paperDark, 1.5);
+
+            if (pStep5 > 0.85) {
+              const tSide = P(halfL + 0.3, 0, botRise * 0.85);
+              drawTapeStrip(ctx, { x: tSide.x, y: tSide.y - 6 }, { x: tSide.x, y: tSide.y + 6 }, 9);
+            }
+          }
+        }
+
+        // Bemaßungs-Info unten auf der Bühne
+        ctx.save();
+        ctx.fillStyle = '#4a544e';
+        ctx.font = '500 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          `Zuschnitt: ${formatDE(calc.paperLength)} × ${formatDE(calc.paperWidth)} cm   |   Box: ${formatDE(L, 0)} × ${formatDE(B, 0)} × ${formatDE(H, 0)} cm`,
+          w / 2,
+          h - 20
+        );
+        ctx.restore();
+      }
+
+      // --- 7. Haupt-Animationsschleife ---
+      let lastTimestamp = 0;
+      function renderLoop(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+        lastTimestamp = timestamp;
+
+        if (state.animProgress < 1) {
+          state.animProgress = Math.min(1, state.animProgress + dt * 2.4);
+        }
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (state.viewMode === '2d') {
+          draw2DTemplate(w, h);
+        } else {
+          drawIsometricStep(w, h);
+        }
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      // --- 8. Event-Listener verbinden ---
+      function syncDimensions(source) {
+        if (source === 'slider') {
+          state.L = parseFloat(sliderL.value);
+          state.B = parseFloat(sliderB.value);
+          state.H = parseFloat(sliderH.value);
+          inputL.value = state.L;
+          inputB.value = state.B;
+          inputH.value = state.H;
+        } else {
+          state.L = Math.max(2, Math.min(150, parseFloat(inputL.value) || 25));
+          state.B = Math.max(2, Math.min(150, parseFloat(inputB.value) || 18));
+          state.H = Math.max(1, Math.min(80, parseFloat(inputH.value) || 8));
+          sliderL.value = Math.min(80, state.L);
+          sliderB.value = Math.min(60, state.B);
+          sliderH.value = Math.min(40, state.H);
+        }
+
+        // Preset-Buttons Highlight aktualisieren
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          const match =
+            Number(btn.dataset.l) === state.L &&
+            Number(btn.dataset.b) === state.B &&
+            Number(btn.dataset.h) === state.H;
+          btn.classList.toggle('active', match);
+        });
+
+        updateCalculationsUI();
+      }
+
+      [sliderL, sliderB, sliderH].forEach((el) => {
+        el.addEventListener('input', () => syncDimensions('slider'));
+      });
+      [inputL, inputB, inputH].forEach((el) => {
+        el.addEventListener('input', () => syncDimensions('input'));
+      });
+
+      // Presets
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          inputL.value = btn.dataset.l;
+          inputB.value = btn.dataset.b;
+          inputH.value = btn.dataset.h;
+          syncDimensions('input');
+        });
+      });
+
+      // Überlappung
+      document.querySelectorAll('.overlap-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.overlap = Number(btn.dataset.overlap);
+          document.querySelectorAll('.overlap-btn').forEach((b) => {
+            b.className =
+              'overlap-btn px-2.5 py-2 rounded-xl border border-[#e2d8c3] bg-[#faf6f0] text-xs font-medium hover:bg-[#f5ebd6]/60 transition';
+          });
+          btn.className =
+            'overlap-btn active px-2.5 py-2 rounded-xl border border-[#c8963e] bg-[#f5ebd6] text-[#5c3d0c] text-xs font-semibold transition';
+
+          const labels = { 2: '+2,0 cm Knapp', 3: '+3,0 cm Standard', 5: '+5,0 cm Komfort' };
+          overlapBadge.textContent = labels[state.overlap] || `+${state.overlap} cm`;
+          updateCalculationsUI();
+        });
+      });
+
+      // Schritt-Navigation
+      document.querySelectorAll('.step-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.autoPlay) toggleAutoPlay(false);
+          setStep(Number(btn.dataset.step), true);
+        });
+      });
+
+      prevStepBtn.addEventListener('click', () => {
+        if (state.autoPlay) toggleAutoPlay(false);
+        setStep(state.step - 1, true);
+      });
+
+      nextStepBtn.addEventListener('click', () => {
+        if (state.autoPlay) toggleAutoPlay(false);
+        setStep(state.step < 6 ? state.step + 1 : 1, true);
+      });
+
+      autoPlayBtn.addEventListener('click', () => toggleAutoPlay());
+
+      viewModeIso.addEventListener('click', () => setViewMode('iso'));
+      viewMode2D.addEventListener('click', () => setViewMode('2d'));
+
+      // Papierdesign-Swatches
+      document.querySelectorAll('.theme-swatch').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.theme;
+          document.querySelectorAll('.theme-swatch').forEach((b) => {
+            b.classList.remove('ring-2', 'ring-offset-2', 'ring-[#1b4332]');
+          });
+          btn.classList.add('ring-2', 'ring-offset-2', 'ring-[#1b4332]');
+          legendPaperDot.style.backgroundColor = THEMES[state.theme].paperMain;
+        });
+      });
+
+      // Tastatursteuerung (Pfeiltasten links/rechts)
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        if (e.key === 'ArrowRight') {
+          if (state.autoPlay) toggleAutoPlay(false);
+          setStep(Math.min(6, state.step + 1), true);
+        } else if (e.key === 'ArrowLeft') {
+          if (state.autoPlay) toggleAutoPlay(false);
+          setStep(Math.max(1, state.step - 1), true);
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Initialisierung beim Laden
+      window.onload = function () {
+        resizeCanvas();
+        updateCalculationsUI();
+        setStep(1, false);
+        requestAnimationFrame(renderLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
